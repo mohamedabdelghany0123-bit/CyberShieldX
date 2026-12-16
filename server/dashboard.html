@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CyberShield X</title>
+<style>
+:root{
+  --bg:#f5f6f8;--side:#ffffff;--card:#ffffff;--head:#f3f4f6;--top:#ffffff;--input:#ffffff;
+  --line:#e5e7eb;--line2:#d1d5db;--text:#1f2937;--strong:#111827;--muted:#6b7280;--dim:#9ca3af;
+  --teal:#0d9488;--teal2:#0f766e;--red:#dc2626;--amber:#b45309;--sky:#0369a1;--green:#15803d;--violet:#6d28d9;
+  --sans:system-ui,"Segoe UI",Arial,sans-serif;
+  --display:var(--sans);
+  --mono:Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--sans)}
+[hidden]{display:none!important}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+h1,h2,h3{font-family:var(--display);color:var(--strong);margin:0}
+h1{font-size:18px}h2{font-size:14px}h3{font-size:12px;color:var(--muted);font-family:var(--sans)}
+button,input,select{font:inherit;color:var(--text)}
+input,select{background:var(--input);border:1px solid var(--line2);border-radius:6px;padding:8px 11px}
+input[type=checkbox]{accent-color:var(--teal);padding:0}
+input:focus,select:focus{outline:none;border-color:var(--teal)}
+button{cursor:pointer;background:#fff;border:1px solid var(--line2);border-radius:6px;padding:6px 12px;font-weight:500;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--teal)}
+button:focus-visible,tr:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--teal2);border-color:var(--teal2);color:#fff}
+button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+button.safe{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}.small{font-size:11px}.nowrap{white-space:nowrap}
+
+/* lock screen */
+#lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+#lock form{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:28px;display:flex;flex-direction:column;gap:14px}
+#lock-msg{color:var(--amber);min-height:1.4em;margin:0}
+.logo{display:flex;align-items:center;gap:11px}
+.logo .mark{width:36px;height:36px;border-radius:8px;background:#f0fdfa;border:1px solid #99f6e4;display:flex;align-items:center;justify-content:center}
+.logo .name{font:700 17px var(--display);color:var(--strong)}
+.logo .name b{color:#0d9488;margin-left:4px}
+.logo small{display:block;color:var(--muted);font-size:11px;letter-spacing:.03em}
+
+/* layout */
+#app{display:flex;min-height:100vh}
+#sidebar{width:236px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+#sidebar .logo{padding:18px 16px;border-bottom:1px solid var(--line)}
+nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:3px;overflow:auto}
+nav a{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:7px;color:var(--muted);text-decoration:none;font-weight:500;white-space:nowrap}
+nav a:hover{background:#f3f4f6;color:var(--text)}
+nav a.active{background:#ccfbf1;color:#0f766e}
+nav a .count{margin-left:auto;font:600 11px var(--mono);padding:0 7px;border-radius:9px;background:#fee2e2;color:var(--red)}
+.side-foot{border-top:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:9px}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px 22px;background:var(--top);border-bottom:1px solid var(--line)}
+header p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+#error{margin:14px 22px 0;padding:9px 14px;border-radius:7px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c}
+.page{padding:18px 22px 32px;display:flex;flex-direction:column;gap:16px}
+
+/* blocks */
+.card{background:var(--card);border:1px solid var(--line);border-radius:9px;min-width:0}
+.card-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.card-head p{margin:2px 0 0;font-size:11px;color:var(--muted)}
+.card-body{padding:14px 16px}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.card.toolbar{padding:12px}
+.toolbar .grow{flex:1;min-width:180px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.kpi{background:var(--card);padding:14px 16px;text-align:center}
+.kpi b{display:block;font:600 25px var(--mono);color:var(--sky)}
+.kpi b.red{color:var(--red)}.kpi b.amber{color:var(--amber)}.kpi b.green{color:var(--green)}.kpi b.white{color:var(--strong)}.kpi b.violet{color:var(--violet)}
+.kpi span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.kpi small{display:block;color:var(--dim);font-size:11px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card-wrap{display:grid;gap:16px}
+.scroll{overflow-x:auto}
+.scroll.tall{max-height:62vh;overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left}
+th{background:var(--head);color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:9px 12px;white-space:nowrap;position:sticky;top:0;text-align:left}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle}
+tbody tr:hover{background:#f9fafb}
+tr.click{cursor:pointer}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);border-radius:4px;padding:0 8px;font-size:11px;font-weight:600;line-height:20px;white-space:nowrap;color:#374151;background:#f3f4f6}
+.badge.red{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
+.badge.amber{color:#92400e;border-color:#fde68a;background:#fffbeb}
+.badge.green{color:#166534;border-color:#bbf7d0;background:#f0fdf4}
+.badge.sky{color:#075985;border-color:#bae6fd;background:#f0f9ff}
+.badge.teal{color:#115e59;border-color:#99f6e4;background:#f0fdfa}
+.badge.violet{color:#5b21b6;border-color:#ddd6fe;background:#f5f3ff}
+.bar{margin-bottom:11px}
+.bar div:first-child{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px}
+.bar .track{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar .fill{height:100%;background:var(--teal)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+svg{display:block}
+.chart svg{width:100%;height:auto}
+pre{margin:0;background:#f9fafb;border:1px solid var(--line);border-radius:6px;padding:11px;overflow:auto;font:11px/1.6 var(--mono);color:#374151}
+
+/* alert details */
+#shade{position:fixed;inset:0;background:rgba(17,24,39,.35);z-index:10}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(660px,100%);z-index:11;background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column}
+#drawer .d-head{display:flex;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+#drawer .d-body{flex:1;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:18px}
+#drawer section{display:flex;flex-direction:column;gap:9px}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+.fact{border:1px solid var(--line);background:#f9fafb;border-radius:6px;padding:9px 11px;overflow-wrap:anywhere}
+.fact small{display:block;color:var(--muted);font-size:11px}
+.box{border:1px solid var(--line);background:#f9fafb;border-radius:6px;padding:10px 12px}
+.segment{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--input);border:1px solid var(--line);border-radius:7px}
+.segment button{flex:1;background:none;border-color:transparent;color:var(--muted)}
+.segment button[aria-pressed=true]{background:var(--teal2);color:#fff}
+
+@media (max-width:900px){
+  #app{flex-direction:column}
+  #sidebar{width:100%;height:auto;position:static}
+  nav{flex-direction:row;overflow-x:auto}
+  .side-foot{display:flex;flex-direction:row;justify-content:space-between;align-items:center}
+
+  .page,header{padding-left:16px;padding-right:16px}
+}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <form id="login">
+    <div id="lock-logo"></div>
+    <label for="key" class="muted">API Key</label>
+    <input id="key" type="password" autocomplete="off" required>
+    <button class="primary">Unlock dashboard</button>
+    <p id="lock-msg" role="status"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <aside id="sidebar">
+    <div id="side-logo"></div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <div class="small muted" id="side-agents"></div>
+      <button type="button" id="lock-button">Lock session</button>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div><h1 id="title"></h1><p id="subtitle"></p></div>
+      <div class="chips"><span class="badge" id="live-chip">Connecting...</span></div>
+    </header>
+    <div id="error" role="alert" hidden></div>
+
+    <!-- Dashboard -->
+    <section class="page" id="page-dashboard">
+      <div class="kpis" id="kpis"></div>
+      <div class="card-wrap">
+        <div class="card">
+          <div class="card-head"><div><h2>Activity</h2><p>Login events and alerts over time</p></div>
+            <select id="range" aria-label="Time range"><option value="1">Last hour</option><option value="24" selected>Last 24 hours</option><option value="168">Last 7 days</option></select></div>
+          <div class="card-body chart" id="activity"></div>
+        </div>
+      <div class="card">
+        <div class="card-head"><div><h2>Alerts That Need Attention</h2><p>Open and investigating, high severity first</p></div><a href="#alerts"><button type="button">All alerts</button></a></div>
+        <div class="scroll" id="dash-alerts"></div>
+      </div>
+    </section>
+
+    <!-- Network traffic -->
+    <section class="page" id="page-logs" hidden>
+      <div id="sub-network" class="page" style="padding:0">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Network Flows</h2><p>Latest 100 records from the Suricata sensor (a record appears after the connection ends)</p></div>
+            <div class="toolbar">
+              <input id="flow-search" placeholder="Search IP, port or protocol">
+              <label><input id="noise" type="checkbox" checked> Hide multicast / broadcast</label>
+            </div>
+          </div>
+          <div class="scroll tall" id="flow-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Alerts -->
+    <section class="page" id="page-alerts" hidden>
+      <div class="kpis" id="alert-kpis"></div>
+      <div class="card toolbar">
+        <input id="alert-search" class="grow" placeholder="Search attack, source IP, target, MITRE ID or #number">
+        <select id="alert-status" aria-label="Status"><option value="">All status</option><option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option><option value="false_positive">False positive</option></select>
+        <select id="alert-severity" aria-label="Severity"><option value="">All severity</option><option>High</option><option>Medium</option></select>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h2 id="alert-title">Alerts</h2><p>Latest 500 alerts. Click a row for evidence and response.</p></div></div>
+        <div class="scroll" id="alert-table"></div>
+      </div>
+    </section>
+
+    <!-- Sources -->
+    <section class="page" id="page-sources" hidden>
+      <div class="card"><div class="card-head"><div><h2>Agents</h2><p>Online means the agent contacted this server in the last 20 seconds</p></div></div><div class="scroll" id="agent-table"></div></div>
+    </section>
+
+  </main>
+</div>
+
+<div id="shade" hidden></div>
+<aside id="drawer" aria-label="Alert details" hidden>
+  <div class="d-head"><div id="d-title"></div><div><button type="button" id="d-close">Close</button></div></div>
+  <div class="d-body">
+    <section id="d-context"></section>
+    <section id="d-response"></section>
+    <section id="d-evidence"></section>
+    <section id="d-history"></section>
+  </div>
+</aside>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const PAGES = {
+  dashboard: ["Dashboard", "Overview of the protected lab hosts", "M3 3h8v8H3z M13 3h8v5h-8z M13 10h8v11h-8z M3 13h8v8H3z"],
+  logs: ["Network Traffic", "Connections seen by the Suricata sensors", "M4 6h16 M4 12h16 M4 18h10"],
+  alerts: ["Alert Management", "Detected attacks and the approved response", "M12 3l10 18H2z M12 10v5 M12 17.5v.5"],
+  sources: ["Agents", "Hosts that send data and enforce blocks", "M4 4h16v6H4z M4 14h16v6H4z M7.5 7h.5 M7.5 17h.5"]
+};
+const STATUS = {open: ["Open", "red"], investigating: ["Investigating", "amber"],
+  resolved: ["Resolved", "green"], false_positive: ["False positive", ""]};
+const EVENT_NAMES = {ssh_failed: "SSH failed login", windows_failed: "Windows failed login",
+  ssh_success: "SSH successful login", windows_success: "Windows successful login"};
+
+let key = "", timer = null, session = 0, busy = false, again = false;
+let overview = null, alerts = [];
+let openId = null;
+
+/* ---------- building elements ----------
+   Data is only ever added as text, never as HTML: usernames in login events
+   are typed by the attacker. */
+function h(tag, props, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el[k] = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  el.append(...children.flat().filter(c => c != null && c !== false));
+  return el;
+}
+function s(tag, attrs, ...children) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  el.append(...children);
+  return el;
+}
+// redraws only when the data changed, so buttons and scrolling stay still
+const drawn = new WeakMap();
+function paint(el, data, build) {
+  const signature = JSON.stringify(data);
+  if (drawn.get(el) === signature) return;
+  drawn.set(el, signature);
+  el.replaceChildren(...[build()].flat().filter(Boolean));
+}
+
+function logo() {
+  return h("div", {class: "logo"},
+    h("span", {class: "mark"}, s("svg", {width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true"},
+      s("path", {d: "M12 2.25L4 5.6V11.35C4 16.32 7.41 20.92 12 22C16.59 20.92 20 16.32 20 11.35V5.6L12 2.25Z", stroke: "#14B8A6", "stroke-width": 1.7, "stroke-linejoin": "round", fill: "rgba(20,184,166,.1)"}),
+      s("path", {d: "M9.2 9.2L14.8 14.8M14.8 9.2L9.2 14.8", stroke: "#F8FAFC", "stroke-width": 1.8, "stroke-linecap": "round"}))),
+    h("div", null, h("span", {class: "name"}, "CyberShield", h("b", null, "X")), h("small", null, "Security Operations")));
+}
+
+/* ---------- formats ---------- */
+const when = t => t == null ? "-" : new Date(t * 1000).toLocaleString([], {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit"});
+const sensorTime = text => {
+  const d = new Date(String(text).replace(/(\.\d{3})\d+/, "$1").replace(/([+-]\d\d)(\d\d)$/, "$1:$2"));
+  return isNaN(d) ? text : d.toLocaleTimeString();
+};
+const ago = (t, now) => {
+  if (t == null) return "never";
+  const n = Math.max(0, Math.round(now - t));
+  return n < 60 ? n + " s ago" : n < 3600 ? Math.floor(n / 60) + " min ago"
+    : n < 86400 ? Math.floor(n / 3600) + " h ago" : Math.floor(n / 86400) + " d ago";
+};
+const size = n => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(1) + " MB";
+const endpoint = (ip, port) => port ? (ip.includes(":") ? "[" + ip + "]" : ip) + ":" + port : ip;
+const hostName = ip => {
+  const a = overview && overview.agents.find(x => x.ip === ip);
+  return a ? a.name : "";
+};
+const mitre = a => (overview && overview.mitre[a.attack_type]) || ["-", ""];
+const percent = c => c == null ? null : Math.floor(c * 100) + "%";
+const pairState = a => overview && overview.responses.find(r => r.source_ip === a.source_ip && r.target_ip === a.target_ip);
+
+/* ---------- small parts ---------- */
+const badge = (text, color) => h("span", {class: "badge " + (color || "")}, text);
+const eventBadge = type => badge(EVENT_NAMES[type] || type, type.endsWith("_success") ? "green" : "amber");
+const severityBadge = v => badge(v, v === "High" ? "red" : v === "Medium" ? "amber" : "");
+const statusBadge = v => badge((STATUS[v] || [v])[0], (STATUS[v] || [v, ""])[1]);
+function blockBadge(a) {
+  const r = pairState(a);
+  if (!r) return null;
+  if (r.status === "pending") return badge("Waiting for agent", "amber");
+  return r.blocked ? badge("IP blocked", "green") : null;
+}
+const hostCell = ip => h("td", {class: "nowrap"}, h("div", {class: "mono"}, ip), h("div", {class: "small muted"}, hostName(ip)));
+const empty = text => h("div", {class: "empty"}, text);
+function table(heads, rows, emptyText) {
+  if (!rows.length) return empty(emptyText);
+  return h("table", null, h("thead", null, h("tr", null, heads.map(t => h("th", null, t)))), h("tbody", null, rows));
+}
+const cell = (content, cls) => h("td", {class: cls}, content);
+const kpi = (value, label, color, note) => h("div", {class: "kpi"}, h("b", {class: color}, String(value)), h("span", null, label), note ? h("small", null, note) : null);
+function bars(list, emptyText, label, unit = "") {
+  if (!list.length) return empty(emptyText);
+  const max = Math.max(...list.map(x => x[1]));
+  return list.map(([name, n]) => {
+    const fill = h("div", {class: "fill"});
+    fill.style.width = (100 * n / max) + "%";
+    return h("div", {class: "bar"}, h("div", null, h("span", {class: "mono"}, label ? label(name) : name), h("span", {class: "mono muted"}, n + unit)), h("div", {class: "track"}, fill));
+  });
+}
+function clickRow(onclick, cells, cls) {
+  return h("tr", {class: "click " + (cls || ""), tabindex: 0, onclick,
+    onkeydown: e => { if (e.key === "Enter" && e.target.tagName === "TR") onclick(); }}, cells);
+}
+
+/* ---------- charts ---------- */
+function activityChart(series, hours) {
+  const W = 760, H = 230, left = 34, bottom = 22, top = 8;
+  const max = 4 * Math.max(1, Math.ceil(Math.max(...series.map(p => Math.max(p.events, p.alerts))) / 4));
+  const x = i => left + i * (W - left - 8) / (series.length - 1);
+  const y = v => top + (H - top - bottom) * (1 - v / max);
+  const label = t => new Date(t * 1000).toLocaleString([], hours === 168 ? {weekday: "short", day: "numeric"} : {hour: "2-digit", minute: "2-digit"});
+  const svg = s("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Events and alerts over time"});
+  const text = (px, py, value, anchor) => {
+    const el = s("text", {x: px, y: py, fill: "#6b7280", "font-size": 10, "text-anchor": anchor});
+    el.textContent = value;
+    return el;
+  };
+  for (const part of [0, .25, .5, .75, 1]) {
+    const v = max * part;
+    svg.append(s("line", {x1: left, x2: W - 8, y1: y(v), y2: y(v), stroke: "#e5e7eb"}), text(left - 6, y(v) + 3, Math.round(v), "end"));
+  }
+  const every = Math.ceil(series.length / 6);
+  series.forEach((p, i) => { if (i % every === 0) svg.append(text(x(i), H - 6, label(p.t), i ? "middle" : "start")); });
+  for (const [field, color] of [["events", "#0284c7"], ["alerts", "#dc2626"]]) {
+    const points = series.map((p, i) => x(i) + "," + y(p[field])).join(" ");
+    if (field === "events") svg.append(s("polygon", {points: `${x(0)},${y(0)} ${points} ${x(series.length - 1)},${y(0)}`, fill: color, opacity: .08}));
+    svg.append(s("polyline", {points, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round"}));
+  }
+  const step = (W - left - 8) / (series.length - 1);
+  series.forEach((p, i) => {
+    const area = s("rect", {x: x(i) - step / 2, y: top, width: step, height: H - top - bottom, fill: "transparent"});
+    const tip = s("title");
+    tip.textContent = `${label(p.t)}\nEvents: ${p.events}\nAlerts: ${p.alerts}`;
+    area.append(tip);
+    svg.append(area);
+    if (p.alerts) svg.append(s("circle", {cx: x(i), cy: y(p.alerts), r: 3, fill: "#dc2626"}));
+  });
+  const legend = (color, name) => {
+    const dot = h("span", {class: "dot"});
+    dot.style.background = color;
+    return h("span", null, dot, name);
+  };
+  return [h("div", {class: "legend"}, legend("#0284c7", "Login events"), legend("#dc2626", "Alerts")), svg];
+}
+/* ---------- server ---------- */
+async function api(path, options = {}) {
+  const res = await fetch(path, {...options, headers: {"X-API-Key": key, "Content-Type": "application/json"}});
+  if (!res.ok) {
+    let detail = "";
+    try { detail = (await res.json()).detail; } catch (e) { /* not JSON */ }
+    const error = new Error(typeof detail === "string" && detail ? detail
+      : res.status === 404 ? "Not found: is the new main.py running?" : "Server error " + res.status);
+    error.status = res.status;
+    throw error;
+  }
+  return res.json();
+}
+const post = (path, body, method = "POST") => api(path, {method, body: JSON.stringify(body)});
+
+// runs an action chosen by the user; a failure stays visible until the next success
+let actionError = "";
+async function act(job) {
+  try { await job(); actionError = ""; }
+  catch (e) { actionError = "Action failed: " + e.message; showError(""); }
+  refresh();
+}
+function showError(connection) {
+  const text = connection || actionError;
+  $("error").textContent = text;
+  $("error").hidden = !text;
+}
+
+const currentPage = () => { const p = location.hash.slice(1).split("/")[0]; return PAGES[p] ? p : "dashboard"; };
+// what is on screen: a page, or one tab of the Logs page
+const currentView = () => currentPage() === "logs" ? "network" : currentPage();
+
+async function refresh() {
+  if (!key) return;
+  if (busy) { again = true; return; }
+  busy = true;
+  const mine = session, page = currentView();
+  try {
+    const wanted = {overview: api("/overview?hours=" + $("range").value), alerts: api("/alerts?limit=500")};
+    if (page === "network") {
+      wanted.flows = api("/flows?hide_noise=" + $("noise").checked + "&search=" + encodeURIComponent($("flow-search").value));
+    }
+    if (openId != null) wanted.details = api("/alerts/" + openId);
+    const names = Object.keys(wanted);
+    const values = await Promise.all(Object.values(wanted));
+    if (mine !== session) return;
+    const data = Object.fromEntries(names.map((n, i) => [n, values[i]]));
+    overview = data.overview;
+    alerts = data.alerts;
+    $("lock").hidden = true;
+    $("app").hidden = false;
+    renderFrame();
+    if (page === "dashboard") renderDashboard();
+    if (page === "network") renderNetwork(data.flows);
+    if (page === "alerts") renderAlerts();
+    if (page === "sources") renderSources();
+    if (data.details && openId === data.details.alert.id) renderDrawer(data.details);
+    $("live-chip").className = "badge green";
+    $("live-chip").textContent = "Live - " + new Date().toLocaleTimeString();
+    showError("");
+  } catch (e) {
+    if (mine !== session) return;
+    if (e.status === 401) lockSession("Wrong API key");
+    else if ($("app").hidden) $("lock-msg").textContent = e.message;
+    else {  // keep the last data but say clearly that it is old
+      $("live-chip").className = "badge red";
+      $("live-chip").textContent = "Not updating";
+      showError("Cannot update the dashboard: " + e.message + ". The data shown may be old.");
+    }
+  } finally {
+    busy = false;
+    if (again) { again = false; refresh(); }
+  }
+}
+
+function lockSession(message) {
+  session++;
+  clearInterval(timer);
+  key = ""; overview = null; alerts = []; actionError = "";
+  closeDrawer();
+  // remove everything that was shown
+  document.querySelectorAll("#app .kpis,#app .scroll,#app .card-body").forEach(el => {
+    el.replaceChildren(); drawn.delete(el);
+  });
+  $("app").hidden = true;
+  $("lock").hidden = false;
+  $("key").value = "";
+  $("lock-msg").textContent = message || "";
+}
+
+/* ---------- pages ---------- */
+function renderFrame() {
+  const t = overview.totals;
+  const online = overview.agents.filter(a => a.online).length;
+  const waiting = {alerts: t.open};
+  document.querySelectorAll("#nav a").forEach(a => {
+    const n = waiting[a.dataset.page] || 0;
+    const count = a.querySelector(".count");
+    count.hidden = !n;
+    count.textContent = n;
+  });
+  $("side-agents").textContent = `Agents online: ${online} / ${overview.agents.length}`;
+}
+
+function renderDashboard() {
+  const t = overview.totals;
+  const online = overview.agents.filter(a => a.online).length;
+  paint($("kpis"), [t, online], () => [
+    kpi(t.open, "Open alerts", t.open ? "red" : "green"),
+    kpi(t.open_high, "High severity", t.open_high ? "amber" : "green"),
+    kpi(online + " / " + overview.agents.length, "Agents online", online === overview.agents.length ? "green" : "amber"),
+    kpi(t.blocked, "Blocked IPs", "violet")]);
+  const hours = Number($("range").value);
+  paint($("activity"), [hours, overview.series], () => activityChart(overview.series, hours));
+  const urgent = alerts.filter(a => a.status === "open" || a.status === "investigating")
+    .sort((a, b) => (b.severity === "High") - (a.severity === "High") || b.id - a.id).slice(0, 6);
+  paint($("dash-alerts"), [urgent, overview.responses], () => table(["Time", "Alert", "Severity", "Status", ""],
+    urgent.map(a => clickRow(() => openDrawer(a.id), [cell(when(a.ts), "mono muted nowrap"), cell(alertName(a)), cell(severityBadge(a.severity)),
+      cell(statusBadge(a.status)), cell(h("button", {type: "button"}, "Details"))])), "No open alerts"));
+}
+
+function alertName(a) {
+  return h("div", null,
+    h("div", null, h("b", null, a.attack_type), " ", h("span", {class: "muted mono small"}, "#" + a.id), " ", blockBadge(a)),
+    h("div", {class: "mono small muted"}, `${a.source_ip} → ${a.target_ip}`));
+}
+
+function renderNetwork(flows) {
+  // a flow belongs to an alert if it started while that attack was running
+  // brute force times use this computer's clock, so they need a wider margin than the sensor's
+  const alertOf = f => f.start_ts == null ? null : alerts.find(a => {
+    const margin = a.attack_type === "Brute Force" ? 15 : 1;
+    return a.source_ip === f.src_ip && a.target_ip === f.dest_ip &&
+      f.start_ts >= (a.first_seen || a.last_seen - 60) - margin && f.start_ts <= a.last_seen + margin;
+  });
+  const rows = flows.map(f => [f, alertOf(f)]);
+  paint($("flow-table"), rows.map(([f, a]) => [f.id, a && a.id]), () => table(
+    ["Time", "Source", "Destination", "Protocol", "Packets", "Size", "Sensor", "Suricata flag", "Alert"],
+    rows.map(([f, a]) => h("tr", null, cell(sensorTime(f.ts), "mono muted nowrap"), cell(endpoint(f.src_ip, f.src_port), "mono"),
+      cell(endpoint(f.dest_ip, f.dest_port), "mono"), cell(f.proto + (f.app_proto ? " / " + f.app_proto : ""), "mono nowrap"),
+      cell(String(f.pkts), "mono"), cell(size(f.bytes), "mono nowrap"), cell(f.sensor_ip, "mono muted"),
+      cell(f.alerted ? badge("Yes", "amber") : "No"),
+      cell(a ? h("button", {type: "button", class: "danger", onclick: () => openDrawer(a.id)}, a.attack_type + " #" + a.id) : "-"))),
+    "No matching flows"));
+}
+
+function visibleAlerts() {
+  const q = $("alert-search").value.trim().toLowerCase();
+  const status = $("alert-status").value, severity = $("alert-severity").value;
+  return alerts.filter(a => (!status || a.status === status) && (!severity || a.severity === severity) &&
+    (!q || ["#" + a.id, a.attack_type, a.source_ip, a.target_ip, hostName(a.target_ip), mitre(a)[0]].join(" ").toLowerCase().includes(q)));
+}
+
+function renderAlerts() {
+  const t = overview.totals, g = overview.alert_groups;
+  const of = (list, name) => (list.find(x => x[0] === name) || [name, 0])[1];
+  paint($("alert-kpis"), [t, g], () => [
+    kpi(t.alerts, "Total alerts", "sky"), kpi(t.open, "Open", "red"),
+    kpi(of(g.severity, "High"), "High severity", "amber"),
+    kpi(t.blocked, "Blocked IPs", "violet")]);
+  const list = visibleAlerts();
+  $("alert-title").textContent = `Alerts (${list.length} shown)`;
+  paint($("alert-table"), [list, overview.responses], () => table(["Time", "Alert", "Severity", "Status", "MITRE", ""],
+    list.map(a => clickRow(() => openDrawer(a.id), [cell(when(a.ts), "mono muted nowrap"),
+      cell(alertName(a)), cell(severityBadge(a.severity)), cell(statusBadge(a.status)),
+      cell(mitre(a)[0], "mono"), cell(h("button", {type: "button"}, "Details"))])),
+    alerts.length ? "No alerts match these filters" : "No alerts yet"));
+}
+
+function renderSources() {
+  const list = overview.agents, now = overview.now;
+  const state = a => badge(a.online ? "Online" : "Offline", a.online ? "green" : "red");
+  paint($("agent-table"), list.map(a => [a.ip, a.online, ago(a.last_seen, now)]), () => table(["Host", "IP address", "System", "Collects", "Status", "Last contact"],
+    list.map(a => h("tr", null, cell(h("b", null, a.name)), cell(a.ip, "mono"), cell(a.os), cell(a.collects, "muted"), cell(state(a)),
+      cell(a.last_seen == null ? "not since the server started" : ago(a.last_seen, now), "mono muted nowrap"))), ""));
+}
+
+/* ---------- alert details ---------- */
+function openDrawer(id) {
+  if (openId !== id) {
+    for (const part of ["d-title", "d-context", "d-response", "d-evidence", "d-history"]) {
+      $(part).replaceChildren(); drawn.delete($(part));
+    }
+    $("d-context").append(h("p", {class: "muted"}, "Loading..."));
+  }
+  openId = id;
+  $("shade").hidden = $("drawer").hidden = false;
+  $("d-close").focus();
+  refresh();
+}
+function closeDrawer() {
+  openId = null;
+  $("shade").hidden = $("drawer").hidden = true;
+}
+
+function reason(d) {
+  const a = d.alert;
+  const rule = {"Brute Force": "5 or more failed logins within 60 seconds",
+    "Port Scan": "15 or more different ports within 60 seconds"}[a.attack_type];
+  return `A fixed detection rule matched: ${rule}.`;
+}
+
+function renderDrawer(d) {
+  const a = d.alert, last = d.actions[0];
+  const state = pairState(a);
+  paint($("d-title"), [a, state], () => [
+    h("div", {class: "chips"}, h("span", {class: "mono muted"}, "#" + a.id), severityBadge(a.severity), statusBadge(a.status), blockBadge(a)),
+    h("h2", null, `${a.attack_type}: ${a.source_ip} → ${hostName(a.target_ip) || a.target_ip}`),
+    h("div", {class: "small muted"}, `${when(a.ts)} - MITRE ATT&CK ${mitre(a)[0]} (${mitre(a)[1]})`)]);
+
+  const fact = (name, value) => h("div", {class: "fact"}, h("small", null, name), h("span", {class: "mono"}, String(value)));
+  paint($("d-context"), [a, d.failed_count, d.success_count, d.flow_count, d.flow_ports], () => [
+    h("h3", null, "Why it was detected"), h("div", {class: "box"}, reason(d)),
+    h("div", {class: "facts"}, fact("Source IP", a.source_ip), fact("Target", a.target_ip),
+      fact("Alert created", when(a.ts)),
+      fact("Failed logins in evidence", d.failed_count), fact("Successful logins in evidence", d.success_count),
+      fact("Flows in evidence", d.flow_count),
+      fact("Different ports", d.flow_ports))]);
+
+  paint($("d-response"), [a.status, a.source_ip, last, state, d.protected], () => {
+    const pending = state && state.status === "pending";
+    const blocked = !!state && state.blocked;
+    const action = blocked ? "unblock" : "block";
+    const button = h("button", {type: "button", class: blocked ? "safe" : "danger", disabled: pending || (!blocked && d.protected),
+      onclick: () => {
+        if (!confirm(`${action === "block" ? "Block" : "Unblock"} ${a.source_ip} on ${a.target_ip}?`)) return;
+        button.disabled = true;
+        act(() => post(`/alerts/${a.id}/actions`, {action}));
+      }}, pending ? `Waiting for agent (${state.action})...` : blocked ? "Unblock source IP" : "Block source IP");
+    const offline = overview.agents.some(x => x.ip === a.target_ip && !x.online);
+    return [h("h3", null, "Response (needs your approval)"),
+      h("div", {class: "toolbar"}, button, blocked ? badge("Blocked on " + a.target_ip, "green") : null,
+        state && state.status === "failed" ? badge(`Last ${state.action} failed`, "red") : null),
+      d.protected ? h("div", {class: "small muted"}, "This address is protected and cannot be blocked.")
+        : h("div", {class: "small muted"}, `The block applies only to this source on ${a.target_ip}.`),
+      offline ? h("div", {class: "small", style: "color:var(--amber)"}, "The agent of this host is offline: a request will wait until it reconnects.") : null,
+      h("div", {class: "small muted"}, "Alert status"),
+      h("div", {class: "segment"}, Object.entries(STATUS).map(([value, [name]]) => h("button", {type: "button",
+        "aria-pressed": String(a.status === value),
+        onclick: () => act(() => post("/alerts/" + a.id, {status: value}, "PATCH"))}, name)))];
+  });
+
+  paint($("d-evidence"), [d.events, d.flows.map(f => f.id)], () => [
+    h("h3", null, "Evidence (latest 20 of each)"),
+    d.events.length ? h("div", {class: "scroll box"}, table(["Time", "Login", "Username"], d.events.map(e => h("tr", null,
+      cell(when(e.ts), "mono muted nowrap"), cell(eventBadge(e.event_type)), cell(e.username || "-", "mono"))))) : null,
+    d.flows.length ? h("div", {class: "scroll box"}, table(["Started", "Destination", "Protocol", "Packets", "Size"], d.flows.map(f => h("tr", null,
+      cell(when(f.start_ts), "mono muted nowrap"), cell(endpoint(f.dest_ip, f.dest_port), "mono nowrap"),
+      cell(f.proto, "mono"), cell(String(f.pkts), "mono"), cell(size(f.bytes), "mono nowrap"))))) : null,
+    !d.events.length && !d.flows.length ? h("div", {class: "box muted"},
+      "No stored records for this time. Old flow records are deleted, and flows come only from hosts that the Suricata sensor can see.") : null]);
+
+  paint($("d-history"), [a.ts, d.history, d.actions], () => {
+    const items = [{ts: a.ts, title: "Alert created", text: "by the detection rules"},
+      ...d.history.map(x => ({ts: x.ts, title: x.kind === "note" ? "Note" : "Status changed",
+        text: x.kind === "note" ? x.text : x.text.split(" -> ").map(v => (STATUS[v] || [v])[0]).join(" → ")})),
+      // only the responses that happened after this alert appeared
+      ...d.actions.filter(x => x.ts >= a.ts).map(x => ({ts: x.ts, title: (x.action === "block" ? "Block" : "Unblock") + " approved",
+        text: x.status === "pending" ? "waiting for the agent" : `${x.status} ${x.done_ts ? "at " + when(x.done_ts) : ""} (request from alert #${x.alert_id})`}))]
+      .sort((x, y) => x.ts - y.ts);
+    return [h("h3", null, "History"), ...items.map(x => h("div", {class: "box"},
+      h("div", {class: "toolbar"}, h("b", null, x.title), h("span", {class: "grow"}), h("span", {class: "mono small muted"}, when(x.ts))),
+      x.text ? h("div", {class: "muted"}, x.text) : null))];
+  });
+}
+
+/* ---------- start ---------- */
+$("lock-logo").append(logo());
+$("side-logo").append(logo());
+$("nav").append(...Object.entries(PAGES).map(([name, [title, , path]]) => h("a", {href: "#" + name, "data-page": name},
+  s("svg", {width: 17, height: 17, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true"}, s("path", {d: path})),
+  h("span", null, title), h("span", {class: "count", hidden: true}))));
+
+function showPage() {
+  const page = currentPage();
+  for (const name of Object.keys(PAGES)) $("page-" + name).hidden = name !== page;
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.dataset.page === page));
+  $("title").textContent = PAGES[page][0];
+  $("subtitle").textContent = PAGES[page][1];
+  refresh();
+}
+window.onhashchange = () => { closeDrawer(); window.scrollTo(0, 0); showPage(); };
+showPage();
+
+// the key is read before the lock screen is cleared; it is kept in memory only
+$("login").onsubmit = e => {
+  e.preventDefault();
+  const typed = $("key").value.trim();
+  lockSession("Connecting...");
+  key = typed;
+  refresh();
+  timer = setInterval(refresh, 3000);
+};
+$("lock-button").onclick = () => lockSession("Session locked");
+$("range").onchange = refresh;
+$("noise").onchange = refresh;
+$("flow-search").oninput = refresh;
+for (const id of ["alert-search", "alert-status", "alert-severity"]) $(id).oninput = () => overview && renderAlerts();
+$("d-close").onclick = $("shade").onclick = closeDrawer;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+</script>
+</body>
+</html>
