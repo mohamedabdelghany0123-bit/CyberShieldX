@@ -110,3 +110,9 @@ sensor redundancy).
 | No flows / no Port Scan alert | `systemctl is-active suricata`; see `docs/lab-setup.md` |
 | Alert about a minute late | Keep `flow-timeouts: tcp: closed: 3` in Suricata |
 | Lock screen after refresh | Normal: the key lives in memory only |
+
+## Cloud architecture (AWS)
+
+The cloud part is provisioned with Terraform and is planned for the full version (term 2).
+
+![Cloud architecture](docs/cybershield-cloud-architecture.png)
